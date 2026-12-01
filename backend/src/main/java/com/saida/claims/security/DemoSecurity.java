@@ -16,6 +16,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CsrfException;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
@@ -37,6 +38,7 @@ class DemoSecurity {
                         .requestMatchers("/api/officer/**").hasRole("OFFICER")
                         .requestMatchers(HttpMethod.GET, "/api/claims").hasRole("CLAIMANT")
                         .requestMatchers(HttpMethod.POST, "/api/claims").hasRole("CLAIMANT")
+                        .requestMatchers(HttpMethod.POST, "/api/claims/{id}/information-responses").hasRole("CLAIMANT")
                         .requestMatchers(HttpMethod.GET, "/api/claims/{id}").hasAnyRole("CLAIMANT", "OFFICER")
                         .anyRequest().denyAll())
                 .httpBasic(basic -> basic.authenticationEntryPoint((request, response, exception) -> {
@@ -47,7 +49,8 @@ class DemoSecurity {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(cache -> cache.disable())
                 .exceptionHandling(errors -> errors.accessDeniedHandler((request, response, exception) ->
-                        writeProblem(response, json, HttpStatus.FORBIDDEN, "Access denied or CSRF token missing or invalid.")))
+                        writeProblem(response, json, HttpStatus.FORBIDDEN, exception instanceof CsrfException
+                                ? "CSRF token missing or invalid." : "Access denied.")))
                 .build();
     }
 

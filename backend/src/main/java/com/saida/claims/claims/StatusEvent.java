@@ -11,5 +11,6 @@ import jakarta.persistence.Enumerated;
 record StatusEvent(
         @Enumerated(EnumType.STRING) @Column(nullable = false) ClaimStatus status,
         @Column(nullable = false) String actor,
-        @Column(nullable = false) Instant occurredAt
+        @Column(nullable = false) Instant occurredAt,
+        @Column(length = 2000) String note
 ) {}

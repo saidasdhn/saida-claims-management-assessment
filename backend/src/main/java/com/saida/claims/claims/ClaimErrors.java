@@ -43,4 +43,10 @@ class ClaimErrors {
     ProblemDetail conflict(ClaimConflictException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
+
+    @ExceptionHandler(ClaimAccessException.class)
+    ProblemDetail forbidden() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
+                "Only the assigned officer may perform this action.");
+    }
 }

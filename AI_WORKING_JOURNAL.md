@@ -57,3 +57,37 @@
   submitted a fictional Vietnam property claim (HTTP 201, VND), and an officer
   picked it up (HTTP 200, `UNDER_REVIEW`, two history entries). The test process
   was stopped after verification.
+
+## Milestone 3
+
+- The user accepted the core backend and authorised the information loop,
+  decisions, reporting, backend tests, and frontend integration documentation.
+  Codex reused the existing transactional claim lock for workflow writes.
+  Information responses reference the active request ID so a delayed retry
+  cannot answer a later request. Claim detail reads fetch history together
+  with the claim.
+- Codex added reasoned rejections and terminal settlement decisions. For this
+  fictional MVP, a settlement must be positive, use the claim currency's
+  precision, and stay within the claimed amount. The officer dashboard derives
+  all its counts and sums from one query and groups open exposure by currency.
+- Codex added an opt-in file-backed H2 demo profile. Tests explicitly select
+  separate in-memory databases, so they do not clear the persistent demo
+  database even if the demo profile is active.
+- The first packaged-app smoke test reused the CSRF token and returned 403 on
+  the second officer write. Spring Security trace output confirmed that Basic
+  authentication rotated the token. Codex gave CSRF and authorisation errors
+  distinct messages, documented the fresh-token request before each write, and
+  added a regression test for a stale token followed by a successful refresh.
+- At 2:30:43 PM MYT on 1 December 2026,
+  `.\mvnw.cmd -o -B --no-transfer-progress clean verify` passed all 18 tests
+  with zero failures, errors or skips. The 12 prior tests passed alongside new
+  tests for the information loop, ownership and assignment rules, terminal
+  transitions, amount and reason validation, currency grouping, and CSRF
+  rotation. Verification used the existing Maven cache outside the sandbox
+  and emitted the same Mockito agent warning as before.
+- With fresh CSRF tokens, the packaged JAR accepted submission, pickup,
+  an information request and response, a MYR 450.00 settlement decision, and
+  a separate rejection. The dashboard returned two completed decisions and
+  separate outstanding totals of MYR 200.00 and SGD 120.00. After restarting
+  with the same temporary demo database, the settlement and all five history
+  entries were still available. The demo process and test database were removed.
