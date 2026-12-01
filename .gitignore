@@ -1,0 +1,33 @@
+# Confidential assessment materials
+/confidential/
+/assessment-materials/
+/assessment-documents/
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.pptx
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.aws/
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+application-local.*
+
+# Build output, local databases and tooling
+target/
+node_modules/
+dist/
+.angular/
+*.mv.db
+*.trace.db
+*.log
+.idea/
+.vscode/
+*.iml
