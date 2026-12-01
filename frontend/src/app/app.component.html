@@ -1,0 +1,141 @@
+<header class="site-header">
+    <div class="shell header-inner">
+        <h1>Claims management</h1>
+        @if (user(); as account) {
+            <div class="session">
+                <span>{{ account === 'claimant' ? 'Claimant' : 'Claims officer' }}</span>
+                <button type="button" class="secondary" [disabled]="busy()" (click)="signOut()">Sign out</button>
+            </div>
+        }
+    </div>
+</header>
+
+<main class="shell">
+    @if (error()) { <p class="feedback error" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="feedback success" role="status">{{ notice() }}</p> }
+
+    @if (user(); as account) {
+        <div class="workspace-heading">
+            <h2>{{ account === 'claimant' ? 'Claimant workspace' : 'Officer workspace' }}</h2>
+            <button type="button" class="secondary" [disabled]="busy()" (click)="refresh()">Refresh</button>
+        </div>
+
+        @if (dashboard(); as report) {
+            <section class="panel overview" aria-labelledby="workload-heading">
+                <h2 id="workload-heading">Workload and exposure</h2>
+                <div class="metrics">
+                    <div>
+                        <h3>Claims by status</h3>
+                        <dl>
+                            @for (item of statuses; track item.status) {
+                                <div><dt>{{ item.label }}</dt><dd>{{ report.countsByStatus[item.status] }}</dd></div>
+                            }
+                        </dl>
+                    </div>
+                    <div>
+                        <h3>Assigned open workload</h3>
+                        <dl>
+                            @for (entry of report.assignedOpenCountsByOfficer | keyvalue; track entry.key) {
+                                <div><dt>{{ entry.key }}</dt><dd>{{ entry.value }}</dd></div>
+                            } @empty {
+                                <div><dt>No assigned open claims</dt><dd>0</dd></div>
+                            }
+                        </dl>
+                        <h3>Completed decisions</h3>
+                        <p>{{ report.completedDecisions.total }} total · {{ report.completedDecisions.settlements }} settlements · {{ report.completedDecisions.rejections }} rejections</p>
+                    </div>
+                    <div aria-label="Outstanding claimed amounts">
+                        <h3>Outstanding claimed amounts</h3>
+                        <dl>
+                            @for (entry of report.outstandingClaimedAmountsByCurrency | keyvalue; track entry.key) {
+                                <div><dt>{{ entry.key }}</dt><dd>{{ entry.value | currency:entry.key:'code' }}</dd></div>
+                            } @empty {
+                                <div><dt>No open exposure</dt></div>
+                            }
+                        </dl>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <div class="workspace">
+            <div class="stack">
+                @if (account === 'claimant') {
+                    <section class="panel" aria-labelledby="submit-heading">
+                        <h2 id="submit-heading">New claim</h2>
+                        <form (ngSubmit)="submitClaim()" #claimForm="ngForm">
+                            <fieldset [disabled]="busy()">
+                                <label for="type">Claim type</label>
+                                <select id="type" name="type" [(ngModel)]="draft.type">
+                                    <option value="MOTOR">Motor</option>
+                                    <option value="PROPERTY">Property</option>
+                                </select>
+
+                                <label for="market">Market</label>
+                                <select id="market" name="market" [(ngModel)]="draft.market">
+                                    @for (market of markets; track market.code) {
+                                        <option [value]="market.code">{{ market.label }} ({{ market.currency }})</option>
+                                    }
+                                </select>
+
+                                <label for="amount">Claimed amount ({{ currency }})</label>
+                                <input id="amount" name="amount" type="number" [(ngModel)]="draft.claimedAmount"
+                                       required [min]="currency === 'VND' ? 1 : 0.01"
+                                       [step]="currency === 'VND' ? 1 : 0.01">
+
+                                <label for="description">Incident details</label>
+                                <textarea id="description" name="description" [(ngModel)]="draft.description"
+                                          rows="3" required maxlength="2000"></textarea>
+                                <button type="submit" [disabled]="claimForm.invalid || !draft.description.trim()">Submit claim</button>
+                            </fieldset>
+                        </form>
+                    </section>
+                    <section class="panel" aria-labelledby="own-heading">
+                        <h2 id="own-heading">My claims</h2>
+                        <app-claim-list [claims]="claims()" [selectedId]="selectedId()" [busy]="busy()"
+                                        emptyMessage="You have no claims yet." (openClaim)="openClaim($event)" />
+                    </section>
+                } @else if (dashboard(); as report) {
+                    <section class="panel" aria-labelledby="incoming-heading">
+                        <h2 id="incoming-heading">Incoming claims</h2>
+                        <app-claim-list [claims]="report.unassignedClaims" [selectedId]="selectedId()" [busy]="busy()"
+                                        emptyMessage="No claims are awaiting pickup." (openClaim)="openClaim($event)" />
+                    </section>
+                    <section class="panel" aria-labelledby="assigned-heading">
+                        <h2 id="assigned-heading">My open claims</h2>
+                        <app-claim-list [claims]="report.myAssignedOpenClaims" [selectedId]="selectedId()" [busy]="busy()"
+                                        emptyMessage="You have no assigned open claims." (openClaim)="openClaim($event)" />
+                    </section>
+                }
+            </div>
+
+            @if (selected(); as detail) {
+                @for (item of [detail]; track item.claim.id + ':' + item.claim.status) {
+                    <app-claim-detail [details]="item" [user]="account" [busy]="busy()" (act)="act($event)" />
+                }
+            } @else {
+                <section class="panel placeholder">
+                    <h2>Claim details</h2>
+                    <p class="muted">Select a claim to review its details and status history.</p>
+                </section>
+            }
+        </div>
+    } @else {
+        <section class="panel signin" aria-labelledby="signin-heading">
+            <h2 id="signin-heading">Demo sign-in</h2>
+            <form (ngSubmit)="signIn()" #signInForm="ngForm">
+                <fieldset [disabled]="busy()">
+                    <label for="account">Demo account</label>
+                    <select id="account" name="account" [(ngModel)]="account">
+                        <option value="claimant">Claimant</option>
+                        <option value="officer">Claims officer</option>
+                    </select>
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" [(ngModel)]="password"
+                           required maxlength="128" autocomplete="off">
+                    <button type="submit" [disabled]="signInForm.invalid">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+                </fieldset>
+            </form>
+        </section>
+    }
+</main>

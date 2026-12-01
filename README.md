@@ -83,25 +83,38 @@ reports the claimed amounts of `SUBMITTED`, `UNDER_REVIEW` and
 to decision counts and are excluded from outstanding claimed amounts.
 
 Kafka is deferred because the MVP uses synchronous operations within one
-application and has no external event consumers. The Angular frontend follows
-verification of the backend functionality and tests.
+application and has no external event consumers.
 
-## Angular integration
+## Run the local Angular demo
 
-- Use relative `/api` URLs and configure Angular's dev proxy to forward them to
-  the Spring Boot loopback address. This keeps the browser on one origin and
-  lets it retain the backend's session cookie.
-- Keep the demo credentials in memory. Attach the HTTP Basic header to the
-  application's API requests only. Clear credentials and cached CSRF state
-  when switching users or signing out.
-- Fetch `GET /api/csrf` with Basic credentials immediately before each write,
-  then send the returned token under its `headerName` with the same session
-  cookie. Serialize token-and-write pairs and avoid sending other API requests
-  between the two calls. Basic authentication can rotate the session's CSRF
-  token on each authenticated request. Use an interceptor for this token
-  contract. Angular's default cookie-based XSRF handling does not read a token
-  from this response.
-- Treat `401` as a sign-in requirement and surface the Problem Details body
-  for `403` and `409`. On an explicit CSRF token error, obtain a fresh token
-  before retrying the user action. Keep the CSRF filter and backend
-  authorisation enabled.
+Start the backend on port 8080. In a separate PowerShell terminal at the
+project root, make Node.js 24 available on `PATH` and run:
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd start
+```
+
+Open `http://127.0.0.1:4200` and use one of the fictional accounts above.
+The committed lockfile installs Angular CLI 21.2.31 locally. For a production
+bundle check, run `npm.cmd run build` from `frontend`.
+
+To demonstrate the workflow, sign in as the claimant and submit a claim.
+Switch to the officer to pick it up and request information. Switch back to
+the claimant to respond, then return as officer to record the decision. The
+claimant can see the decision and status history. The officer dashboard shows
+open workload and outstanding amounts by currency.
+
+### Angular security integration
+
+- The dev proxy forwards relative `/api` calls to Spring Boot on loopback.
+  The browser retains the backend session cookie on the frontend origin.
+- The API service keeps the Basic authorization value in memory for API calls
+  only. Signing out clears it, and reloading requires a new sign-in.
+- The API service serializes requests. Immediately before every write it
+  fetches `GET /api/csrf`, then sends the returned token under its
+  `headerName` with the same session cookie. Basic authentication can rotate
+  the session's CSRF token on each authenticated request.
+- The app treats `401` as a sign-in requirement and shows the Problem Details
+  message for `403` and `409`. Retrying a user action obtains a new CSRF token.

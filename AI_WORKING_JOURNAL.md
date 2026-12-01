@@ -91,3 +91,37 @@
   separate outstanding totals of MYR 200.00 and SGD 120.00. After restarting
   with the same temporary demo database, the settlement and all five history
   entries were still available. The demo process and test database were removed.
+
+## Milestone 4
+
+- The user accepted Milestone 3 and authorised a local Angular demo for both
+  roles. Codex used the existing portable Node.js 24.13.0 and npm 11.6.2,
+  pinned the local Angular CLI to 21.2.31, and committed the npm lockfile.
+  The Angular dev server binds to loopback and proxies relative API requests.
+- Codex split the interface into a workspace, a reusable claim list, a detail
+  component, and a typed API service. The service keeps Basic authentication
+  in memory and serializes requests so each write immediately follows its
+  fresh CSRF token fetch. The backend security configuration was preserved.
+- The first Chrome run stalled on a bad password because the Basic challenge
+  prevented the sign-in form from receiving a usable error. Codex used
+  Angular's Fetch backend to omit browser-managed credentials on read
+  requests while still sending the explicit Basic header. CSRF fetches and
+  writes retain the same-origin cookie. Chrome then displayed the HTTP 401
+  error in the form. A later browser check initially read the old status
+  before a write completed. Codex changed the harness to wait for the new
+  status text.
+- At 2:37:19 PM MYT on 1 December 2026, Maven offline `clean verify` passed
+  all 18 backend tests with zero failures, errors, or skips. Mockito still
+  emitted its dynamic agent warning.
+- A clean `npm.cmd ci` installed the locked dependencies. The production
+  build passed at 2:40:35 PM MYT with Angular CLI 21.2.31 and Angular core
+  21.2.26.
+- Codex ran automated headless Chrome against the Angular dev proxy and
+  packaged Spring Boot API. The browser verified failed and successful
+  sign-in, both claim types, all six market choices, the claimant's list and
+  history, officer pickup, information request and response, settlement,
+  rejection, and separate MYR and SGD exposure. The browser observed 10
+  successful writes, each preceded by a fresh CSRF token fetch. A tokenless
+  write returned 403, and a reload required sign-in with empty local and
+  session storage. Playwright was installed temporarily outside the project
+  for the run.

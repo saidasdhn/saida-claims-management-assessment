@@ -1,0 +1,89 @@
+@let detail = details();
+@let claim = detail.claim;
+<section class="panel details" aria-labelledby="claim-heading">
+    <div class="section-heading">
+        <h2 id="claim-heading">Claim #{{ claim.id }}</h2>
+        <span class="status">{{ statusLabels[claim.status] }}</span>
+    </div>
+
+    <dl class="claim-facts">
+        <div><dt>Type</dt><dd>{{ claim.type === 'MOTOR' ? 'Motor' : 'Property' }}</dd></div>
+        <div><dt>Market</dt><dd>{{ marketLabel(claim.market) }}</dd></div>
+        <div><dt>Claimed amount</dt><dd>{{ claim.claimedAmount | currency:claim.currency:'code' }}</dd></div>
+        <div><dt>Assigned officer</dt><dd>{{ claim.assignedOfficer || 'Unassigned' }}</dd></div>
+    </dl>
+    <h3>Incident details</h3>
+    <p class="submitted-text">{{ detail.description }}</p>
+
+    @if (detail.pendingInformationRequest; as request) {
+        <div class="callout">
+            <h3>Additional information requested</h3>
+            <p class="submitted-text">{{ request.message }}</p>
+            @if (user() === 'claimant') {
+                <form (ngSubmit)="act.emit({ type: 'information-responses', body: { requestId: request.requestId, message: message.trim() } })">
+                    <fieldset [disabled]="busy()">
+                        <label for="response">Your response</label>
+                        <textarea id="response" name="response" [(ngModel)]="message" required maxlength="2000" rows="3"></textarea>
+                        <button type="submit" [disabled]="!message.trim()">Send response</button>
+                    </fieldset>
+                </form>
+            }
+        </div>
+    }
+
+    @if (detail.decision; as decision) {
+        <div class="callout">
+            <h3>{{ claim.status === 'REJECTED' ? 'Rejection decision' : 'Settlement decision' }}</h3>
+            @if (decision.settlementAmount !== null) {
+                <p>Approved amount <strong>{{ decision.settlementAmount | currency:claim.currency:'code' }}</strong></p>
+                <p class="muted">Payment is outside this demo.</p>
+            }
+            <p class="submitted-text">{{ decision.reason }}</p>
+        </div>
+    }
+
+    @if (user() === 'officer' && claim.status === 'SUBMITTED') {
+        <button type="button" [disabled]="busy()" (click)="act.emit({ type: 'pickup' })">Pick up claim</button>
+    }
+    @if (canReview()) {
+        <form class="review-form" (ngSubmit)="act.emit({ type: 'information-requests', body: { message: message.trim() } })">
+            <fieldset [disabled]="busy()">
+                <legend>Request additional information</legend>
+                <label for="request">What information is needed?</label>
+                <textarea id="request" name="request" [(ngModel)]="message" required maxlength="2000" rows="3"></textarea>
+                <button type="submit" [disabled]="!message.trim()">Send request</button>
+            </fieldset>
+        </form>
+        <form class="review-form" (ngSubmit)="sendDecision()" #decisionForm="ngForm">
+            <fieldset [disabled]="busy()">
+                <legend>Record a decision</legend>
+                <label for="decision">Decision</label>
+                <select id="decision" name="decision" [(ngModel)]="decisionType">
+                    <option value="settlement">Settlement</option>
+                    <option value="rejection">Rejection</option>
+                </select>
+                @if (decisionType === 'settlement') {
+                    <label for="settlement-amount">Settlement amount ({{ claim.currency }})</label>
+                    <input id="settlement-amount" name="settlementAmount" type="number"
+                           [step]="claim.currency === 'VND' ? 1 : 0.01"
+                           [min]="claim.currency === 'VND' ? 1 : 0.01" [max]="claim.claimedAmount"
+                           [(ngModel)]="settlementAmount" required>
+                }
+                <label for="reason">Decision reason</label>
+                <textarea id="reason" name="reason" [(ngModel)]="reason" required maxlength="2000" rows="3"></textarea>
+                <button type="submit" [disabled]="decisionForm.invalid || !reason.trim()">Record {{ decisionType }}</button>
+            </fieldset>
+        </form>
+    }
+
+    <h3>Status history</h3>
+    <ol class="history">
+        @for (entry of detail.history; track $index) {
+            <li>
+                <strong>{{ statusLabels[entry.status] }}</strong>
+                <small>{{ entry.actor }} · <time [attr.datetime]="entry.occurredAt">{{ entry.occurredAt | date:'medium' }}</time></small>
+                @if (entry.note) { <p class="submitted-text">{{ entry.note }}</p> }
+            </li>
+        }
+    </ol>
+</section>
