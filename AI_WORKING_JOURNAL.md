@@ -156,3 +156,22 @@
   confidential assessment document, generated output, database files or
   live secrets. The documented fictional demo accounts are intentionally
   tracked. The audit performed no push or deployment.
+
+## Retrospective clarification — use of ChatGPT
+
+The entries above primarily document implementation work with Codex. I also
+used ChatGPT in separate conversations during preparation, development, and
+post-development review.
+
+- **Preparation.** I used ChatGPT to interpret the assessment brief, review
+  prompts before giving them to Codex, and identify considerations that my
+  initial planning might have missed.
+- **Development.** I used ChatGPT as a sounding board to understand technical
+  decisions and their trade-offs. The milestone entries above record the
+  implementation and verification work carried out with Codex.
+- **Post-development review.** After the application was complete, I asked
+  ChatGPT for a separate review of Codex’s final evaluation.
+
+This clarification was written retrospectively. It summarizes how I used
+ChatGPT without reconstructing individual prompts or attributing specific
+decisions or disagreements to those conversations.
