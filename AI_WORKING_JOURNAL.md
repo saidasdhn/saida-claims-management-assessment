@@ -125,3 +125,34 @@
   write returned 403, and a reload required sign-in with empty local and
   session storage. Playwright was installed temporarily outside the project
   for the run.
+
+## User manual verification
+
+- After accepting Milestone 4, the user personally completed the browser
+  walkthrough with fictional Claim #1. The claimant submitted a Malaysia
+  motor claim for MYR 1,200. The officer picked it up, moved it to
+  `UNDER_REVIEW`, and requested more information. The claimant replied and
+  the claim returned to `UNDER_REVIEW`.
+- The officer recorded a MYR 950 settlement decision with a reason. The
+  dashboard showed one completed settlement, zero assigned open claims and
+  no outstanding open exposure. The claimant saw the amount, reason and full
+  five-event history. The user reported that the walkthrough passed.
+
+## Milestone 5
+
+- Codex audited the local Git history and tracked files for submission
+  readiness and clarified prerequisites, local startup and demo limitations
+  in the README. The audit left application code unchanged.
+- The frontend production build passed again at 2:51:36 PM MYT on
+  1 December 2026. The first backend clean build hit a Windows file lock
+  because the walkthrough process still held the packaged JAR. Codex stopped
+  the local demo processes and reran offline Maven verification. It passed at
+  2:52:39 PM MYT with 18 tests and zero failures, errors or skips.
+- Codex restarted both applications using the README commands. Angular
+  returned HTTP 200 and the proxy returned the existing Claim #1 settlement
+  and all five history entries. Read-only dashboard verification matched the
+  user's result. The file-backed demo database was retained.
+- The local repository had no configured remote. History review found no
+  confidential assessment document, generated output, database files or
+  live secrets. The documented fictional demo accounts are intentionally
+  tracked. The audit performed no push or deployment.

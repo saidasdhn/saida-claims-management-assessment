@@ -3,6 +3,16 @@
 The Java 21 Spring Boot backend uses Spring MVC, Data JPA, Spring Security,
 Bean Validation and embedded H2. The backend supports claim submission,
 officer review and decisions, and workload and financial exposure reporting.
+The Angular application provides separate claimant and officer workspaces.
+
+## Prerequisites
+
+- Java 21 on `PATH` with `JAVA_HOME` pointing to the JDK.
+- Node.js 24 and npm on `PATH`. The demo was verified with Node.js 24.13.0
+  and npm 11.6.2, including the portable Windows runtime.
+- Ports 8080 and 4200 available on loopback. On a fresh machine, Maven Central
+  and the npm registry must be reachable to install the locked toolchains and
+  dependencies. The repository includes the Maven Wrapper and npm lockfile.
 
 ## Verify the backend
 
@@ -15,7 +25,8 @@ Set-Location backend
 
 The first run needs HTTPS access to Maven Central for the wrapper distribution
 and project dependencies. In the restricted terminal, use scoped network
-permission for that command.
+permission for that command. On Windows, stop a backend running from
+`backend/target/` before a clean build so Java releases the JAR.
 
 ## Run the local API
 
@@ -105,6 +116,16 @@ Switch to the officer to pick it up and request information. Switch back to
 the claimant to respond, then return as officer to record the decision. The
 claimant can see the decision and status history. The officer dashboard shows
 open workload and outstanding amounts by currency.
+
+## Demo assumptions and limitations
+
+- The two shared demo accounts and loopback HTTP are intended for local use
+  with fictional data. The repository does not include demo database records.
+- File-backed H2 is for a single local process. The officer dashboard reads an
+  unpaginated snapshot sized for the demo.
+- Settlement decisions are recorded in the original claim currency. The app
+  does not convert currencies or execute payments. Attachments, notifications
+  and appeals are outside the demo.
 
 ### Angular security integration
 
